@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${editing} ? 'Edit Campaign' : 'New Campaign'">Campaign</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h1 th:text="${editing} ? 'Edit Campaign' : 'New Campaign'">New Campaign</h1>
+        <a th:href="${editing} ? @{/campaigns/{id}(id=${campaignId})} : @{/campaigns}">Cancel</a>
+    </div>
+
+    <div class="card hint-box">
+        <strong>About <code>[[${name}]]</code></strong>
+        <p>This is a <em>placeholder</em>, not a bug. It is stored as-is in the database and replaced with each
+            recipient's real name when emails are sent — e.g. <code>Hello, Vivek!</code></p>
+    </div>
+
+    <form class="card form"
+          th:action="${editing} ? @{|/campaigns/${campaignId}/edit|} : @{/campaigns}"
+          th:object="${form}"
+          method="post">
+        <label>
+            Campaign name
+            <input type="text" name="name" th:value="*{name}" placeholder="Welcome Campaign"/>
+            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </label>
+
+        <label>
+            Email subject template
+            <input type="text" name="subject" th:value="*{subject}"/>
+            <span class="field-hint">Use <code>[[${name}]]</code> where the recipient's name should appear.</span>
+            <span class="field-error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></span>
+        </label>
+
+        <label>
+            HTML body template
+            <textarea name="templateHtml" rows="12" th:text="*{templateHtml}"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('templateHtml')}" th:errors="*{templateHtml}"></span>
+        </label>
+
+        <button class="btn primary" type="submit"
+                th:text="${editing} ? 'Save changes' : 'Create campaign'">Create campaign</button>
+    </form>
+</section>
+</body>
+</html>

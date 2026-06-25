@@ -61,4 +61,9 @@ public class RecipientService {
         recipient.setDeliveryStatus(DeliveryStatus.FAILED);
         recipientRepository.save(recipient);
     }
+
+    @Transactional
+    public void deleteByCampaign(Long campaignId) {
+        recipientRepository.deleteByCampaignId(campaignId);
+    }
 }
