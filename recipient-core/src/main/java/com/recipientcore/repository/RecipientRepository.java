@@ -15,4 +15,6 @@ public interface RecipientRepository extends JpaRepository<Recipient, Long> {
     List<Recipient> findByCampaignIdAndDeliveryStatus(Long campaignId, DeliveryStatus deliveryStatus);
 
     long countByCampaignIdAndDeliveryStatus(Long campaignId, DeliveryStatus deliveryStatus);
+
+    void deleteByCampaignId(Long campaignId);
 }

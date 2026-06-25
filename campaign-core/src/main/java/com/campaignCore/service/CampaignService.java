@@ -39,11 +39,31 @@ public class CampaignService {
     @Transactional
     public Campaign markRunning(Long id) {
         Campaign campaign = getById(id);
-        if (campaign.getStatus() != CampaignStatus.DRAFT) {
-            throw new IllegalStateException("Campaign " + id + " is not in DRAFT state");
+        if (campaign.getStatus() == CampaignStatus.COMPLETED) {
+            throw new IllegalStateException("Campaign " + id + " is already completed");
         }
-        campaign.setStatus(CampaignStatus.RUNNING);
+        if (campaign.getStatus() == CampaignStatus.DRAFT) {
+            campaign.setStatus(CampaignStatus.RUNNING);
+            return campaignRepository.save(campaign);
+        }
+        return campaign;
+    }
+
+    @Transactional
+    public Campaign update(Long id, String name, String subject, String templateHtml) {
+        Campaign campaign = getById(id);
+        if (campaign.getStatus() != CampaignStatus.DRAFT) {
+            throw new IllegalStateException("Only DRAFT campaigns can be edited");
+        }
+        campaign.setName(name);
+        campaign.setSubject(subject);
+        campaign.setTemplateHtml(templateHtml);
         return campaignRepository.save(campaign);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        campaignRepository.delete(getById(id));
     }
 
     @Transactional

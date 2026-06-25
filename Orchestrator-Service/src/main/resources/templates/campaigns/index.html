@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Campaigns</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <h1>Campaigns</h1>
+        <a class="btn primary" th:href="@{/campaigns/new}">+ New Campaign</a>
+    </div>
+
+    <p class="hint">Click a <strong>campaign name</strong> to open it. Subject line uses <code>[[${name}]]</code>
+        as a placeholder — each recipient sees their own name when the email is sent.</p>
+
+    <table class="data-table" th:if="${!#lists.isEmpty(campaigns)}">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${campaigns}">
+            <td th:text="${c.id}">1</td>
+            <td>
+                <a class="campaign-link" th:href="@{/campaigns/{id}(id=${c.id})}" th:text="${c.name}">Name</a>
+            </td>
+            <td><span class="badge" th:text="${c.status}">DRAFT</span></td>
+            <td>
+                <form th:action="@{/campaigns/{id}/delete(id=${c.id})}" method="post" class="inline-form"
+                      onsubmit="return confirm('Delete this campaign and all its recipients?');">
+                    <button type="submit" class="btn danger btn-sm">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p class="empty" th:if="${#lists.isEmpty(campaigns)}">
+        No campaigns yet. <a th:href="@{/campaigns/new}">Create your first campaign</a>.
+    </p>
+</section>
+</body>
+</html>

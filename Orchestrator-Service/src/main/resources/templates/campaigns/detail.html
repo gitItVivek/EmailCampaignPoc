@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${campaign.name}">Campaign</title>
+</head>
+<body>
+<section>
+    <div class="page-header">
+        <div>
+            <h1 th:text="${campaign.name}">Campaign</h1>
+            <p class="muted">ID <span th:text="${campaign.id}">1</span> ·
+                <span class="badge" th:text="${campaign.status}">DRAFT</span></p>
+        </div>
+        <div class="header-actions">
+            <a th:if="${canEdit and !editMode}" th:href="@{/campaigns/{id}(id=${campaign.id}, edit=true)}"
+               class="btn">Edit</a>
+            <a th:if="${editMode}" th:href="@{/campaigns/{id}(id=${campaign.id})}" class="btn">Cancel edit</a>
+            <form th:action="@{/campaigns/{id}/delete(id=${campaign.id})}" method="post" class="inline-form"
+                  onsubmit="return confirm('Delete this campaign and all its recipients?');">
+                <button type="submit" class="btn danger">Delete</button>
+            </form>
+            <a th:href="@{/campaigns}">Back to list</a>
+        </div>
+    </div>
+
+    <!-- Edit mode (DRAFT only) -->
+    <form th:if="${editMode}" class="card form"
+          th:action="@{/campaigns/{id}/edit(id=${campaign.id})}"
+          th:object="${form}" method="post">
+        <h2>Edit campaign</h2>
+        <label>
+            Campaign name
+            <input type="text" name="name" th:value="*{name}"/>
+        </label>
+        <label>
+            Email subject template
+            <input type="text" name="subject" th:value="*{subject}"/>
+            <span class="field-hint">Use <code>[[${name}]]</code> where the recipient's name should appear.</span>
+        </label>
+        <label>
+            HTML body template
+            <textarea name="templateHtml" rows="10" th:text="*{templateHtml}"></textarea>
+        </label>
+        <button class="btn primary" type="submit">Save changes</button>
+    </form>
+
+    <!-- View mode -->
+    <div th:unless="${editMode}" class="card">
+        <h2>Campaign details</h2>
+        <p><strong>Name:</strong> <span th:text="${campaign.name}"></span></p>
+        <p><strong>Subject template:</strong> <code th:text="${campaign.subject}"></code></p>
+        <p><strong>Example subject (for Alex):</strong> <span th:text="${previewSubject}">Hello, Alex!</span></p>
+        <p class="hint">The template stores <code>[[${name}]]</code> as a merge field. It is replaced per recipient at send time.</p>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Delivery status</h2>
+            <ul class="stats">
+                <li><strong th:text="${total}">0</strong> total</li>
+                <li><strong th:text="${pending}">0</strong> pending</li>
+                <li><strong th:text="${sent}">0</strong> sent</li>
+                <li><strong th:text="${failed}">0</strong> failed</li>
+            </ul>
+            <form th:unless="${editMode}" th:action="@{/campaigns/{id}/send(id=${campaign.id})}" method="post"
+                  th:if="${campaign.status.name() != 'COMPLETED' && pending > 0}">
+                <button class="btn primary" type="submit">Send campaign</button>
+            </form>
+            <p class="hint" th:if="${pending == 0 && sent == 0 && !editMode}">Upload a CSV with recipients before sending.</p>
+        </div>
+
+        <div class="card" th:unless="${editMode}">
+            <h2>Upload recipients (CSV)</h2>
+            <p class="hint">File must have headers: <code>name,email</code></p>
+            <form th:action="@{/campaigns/{id}/recipients(id=${campaign.id})}" method="post"
+                  enctype="multipart/form-data">
+                <input type="file" name="file" accept=".csv,text/csv" required/>
+                <button class="btn" type="submit">Import CSV</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card" th:unless="${editMode}">
+        <h2>Email preview</h2>
+        <div class="preview-grid">
+            <div>
+                <h3>HTML template</h3>
+                <pre class="code-block" th:text="${campaign.templateHtml}"></pre>
+            </div>
+            <div>
+                <h3>Rendered for <span th:text="${sampleRecipient}">Alex</span></h3>
+                <div class="rendered-preview" th:utext="${previewHtml}"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" th:unless="${editMode}">
+        <h2>Recipients</h2>
+        <table class="data-table" th:if="${!#lists.isEmpty(recipients)}">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Sent at</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${recipients}">
+                <td th:text="${r.name}">Name</td>
+                <td th:text="${r.email}">email@example.com</td>
+                <td><span class="badge" th:text="${r.deliveryStatus}">PENDING</span></td>
+                <td th:text="${r.sentAt != null ? #temporals.format(r.sentAt, 'yyyy-MM-dd HH:mm') : '-'}">-</td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="empty" th:if="${#lists.isEmpty(recipients)}">No recipients imported yet.</p>
+    </div>
+</section>
+</body>
+</html>
